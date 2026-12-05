@@ -1,0 +1,70 @@
+# Ashell – Stufe 1: nur Leiste, Mako bleibt der Notification-Daemon.
+# Solide Leiste im Everforest-Look, angelehnt an die bisherige Waybar.
+# Solange "Notifications" nicht in [modules] steht, beansprucht Ashell
+# org.freedesktop.Notifications nicht.
+
+language = "de-DE"
+region = "de-DE"
+outputs = "All"
+position = "Top"
+layer = "Top" # Waybar lief ebenfalls auf der Top-Layer
+
+[modules]
+left = ["Workspaces"]
+center = ["Tempo"]
+right = ["SystemInfo", ["Settings", "Tray"], "power"]
+
+[workspaces]
+visibility_mode = "All"
+indicator_format = "Name"
+
+[system_info]
+indicators = ["Cpu", "Memory"]
+interval = 5
+
+[tempo]
+clock_format = "%H:%M | %d.%m.%y"
+weather_indicator = "None" # reine Uhr, keine Wetter-API
+formats = ["%H:%M | %d.%m.%y", "󰥔  %H:%M"] # Rechtsklick wechselt das Format
+
+[settings]
+lock_cmd = "~/.config/niri/scripts/lock.sh"
+logout_cmd = "~/.config/niri/scripts/session-action.sh logout"
+reboot_cmd = "~/.config/niri/scripts/session-action.sh reboot"
+shutdown_cmd = "~/.config/niri/scripts/session-action.sh poweroff"
+
+audio_indicator_format = "IconAndPercentage"
+microphone_indicator_format = "IconAndPercentage"
+network_indicator_format = "IconAndName" # SSID statt nur Icon
+bluetooth_indicator_format = "Icon"
+indicators = ["Audio", "Microphone", "Bluetooth", "Network"]
+
+# Power-Knopf wie bisher: eigenes Rofi-Menü inkl. sauberem Browser-Beenden.
+# Hinweis: Ashell rendert Custom-Icons mit seinem eingebetteten Nerd-Font-Subset.
+# U+F0425 ist Ashells eigenes Power-Icon und deshalb sicher enthalten.
+[[CustomModule]]
+name = "power"
+icon = "󰐥"
+command = "~/.config/waybar/scripts/powermenu.sh"
+
+[appearance]
+font_name = "JetBrainsMono Nerd Font Mono"
+scale_factor = 1.0 # Output-Scale 1.5 übernimmt der Compositor
+opacity = 0.82
+blur = "auto"
+primary_color = "#a7c080"
+success_color = "#a7c080"
+warning_color = "#dbbc7f"
+danger_color = "#e67e80"
+text_color = "#d3c6aa"
+workspace_colors = ["#a7c080"]
+
+[appearance.bar]
+# surface = "solid"         # durchgehende Leiste statt Islands
+radius = "none" # Niri rundet die Layer-Fläche weiterhin mit 12px
+margin = "none"
+
+[appearance.background_color]
+base = "#2d353b"
+weak = "#343f44"
+strong = "#3d484d"

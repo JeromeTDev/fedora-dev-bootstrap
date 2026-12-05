@@ -1,16 +1,17 @@
 [Desktop Entry]
-Type=Application
-Version=1.5
 Name=KeePassXC
-GenericName=Password Manager
-GenericName[de]=Passwortverwaltung
-Comment=Community-driven port of the Windows application “KeePass Password Safe”
-Exec=sh -c "sleep 2; exec keepassxc --minimized"
+GenericName=Passwortmanager
+Exec=keepassxc
 TryExec=keepassxc
 Icon=keepassxc
-Terminal=false
-NoDisplay=true
-StartupNotify=false
 StartupWMClass=keepassxc
+StartupNotify=false
+Terminal=false
+Type=Application
+Version=1.0
 Categories=Utility;Security;Qt;
-X-GNOME-Autostart-Delay=10
+MimeType=application/x-keepass2;
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=2
+X-KDE-autostart-after=panel
+X-LXQt-Need-Tray=true

@@ -1,31 +1,40 @@
 // ============================================================
 //  niri-Konfiguration
-//  Portiert von ~/.config/sway/config (swayfx) auf niri 26.04
+//  niri 26.04
 //  https://niri-wm.github.io/niri/Configuration:-Introduction
 // ============================================================
 //
-//  Workspaces sind in niri dynamisch. Die statischen
-//  sway-Workspaces 1-10 sind über Mod+1..Mod+0 (Index) und
-//  Mod+Shift+1..Mod+Shift+0 (Fenster verschieben) abgebildet.
+//  Workspaces sind in niri dynamisch. Mod+1..Mod+0 wechselt den
+//  Workspace-Index, Mod+Shift+1..Mod+Shift+0 verschiebt das Fenster.
+
+// ------------------------------------------------------------
+//  Umgebung
+// ------------------------------------------------------------
+
+// Auch GUI-Programme (nicht aus fish gestartet) nutzen nvim.
+environment {
+    EDITOR "nvim"
+    VISUAL "nvim"
+}
 
 // ------------------------------------------------------------
 //  Eingabe
 // ------------------------------------------------------------
 
 input {
-    // sway: set $mod Mod4  ->  niri: "Mod" ist auf TTY Super.
+    // "Mod" ist auf TTY Super.
     mod-key "Super"
     // Für verschachteltes Testen im Fenster (winit) bleibt Alt.
     mod-key-nested "Alt"
 
     keyboard {
-        // sway: xkb_layout us / xkb_variant altgr-intl
+        // US-Layout mit AltGr-Ebene (Umlaute, Dead keys).
         xkb {
             layout "us"
             variant "altgr-intl"
         }
 
-        // sway: repeat_delay 250 / repeat_rate 40
+        // Tastenwiederholung: 250 ms Verzögerung, 40 Zeichen/s.
         repeat-delay 250
         repeat-rate 40
         numlock
@@ -51,7 +60,8 @@ cursor {
 //  Monitor
 // ------------------------------------------------------------
 //  Positionen in logischen Pixeln: DP-2 ist bei scale 1.5
-//  2560 Pixel breit -> HDMI-A-1 links bei x=-2560.
+//  2560 Pixel breit -> HDMI-A-1 liegt links, rechte Kante bei x=0.
+//  Der TV laeuft mit scale 2 -> logisch 1920 breit -> x=-1920.
 
 output "DP-2" {
     mode "3840x2160@100"
@@ -59,20 +69,25 @@ output "DP-2" {
     position x=0 y=0
 }
 
-// Zweiter Monitor, falls er angesteckt wird (aktuell nicht belegt).
+// Zweiter Monitor (LG 4K-TV), links von DP-2.
+// Desktop: 4K@60 mit scale 2 = logisch 1920x1080 (scharf, gleiche
+// Flaeche wie die Gaming-Aufloesung). Zum Zocken schaltet
+// scripts/tv-mode.sh auf 1920x1080@120 (Mod+Shift+G) - beide Modi
+// sind logisch 1920 breit, die Position bleibt also gleich.
 output "HDMI-A-1" {
+    // Standard: aus. niri sendet erst nach Mod+Ctrl+T ein Bild.
+    off
     mode "3840x2160@60"
-    scale 1
-    position x=-2560 y=0
+    scale 2
+    position x=-1920 y=0
 }
 
 // ------------------------------------------------------------
-//  Layout  (SwayFX: corner_radius / gaps / shadows / border)
+//  Layout  (Gaps / Shadows / Border)
 // ------------------------------------------------------------
 
 layout {
-    // sway: gaps inner 5 / gaps outer 1
-    // niri hat nur einen Gap-Wert, negative struts emulieren
+    // niri hat nur einen Gap-Wert; negative Struts emulieren
     // "inner vs. outer": 5 - 4 = 1px Außenabstand.
     gaps 5
     struts {
@@ -82,9 +97,8 @@ layout {
         bottom -4
     }
 
-    // sway: default_border pixel 2
-    // niri zeichnet den Border um alle Fenster, den Focus-Ring nur
-    // um das aktive -> Ring aus, sonst zwei Rahmen.
+    // 2px Rahmen. niri zeichnet den Border um alle Fenster, den
+    // Focus-Ring nur um das aktive -> Ring aus, sonst zwei Rahmen.
     focus-ring {
         off
     }
@@ -93,11 +107,10 @@ layout {
         width 2
         active-color "#dbbc7f"     // Everforest-Gelb
         inactive-color "#3d484d"
-        urgent-color "#e67e80"     // sway: dim_inactive_colors.urgent #ff0000
+        urgent-color "#e67e80"     // Rot für dringende Fenster
     }
 
-    // sway: shadows enable / shadow_blur_radius 20
-    //        shadow_color #00000066 / shadow_inactive_color #00000033
+    // Schatten: 5px nach unten versetzt, weich auslaufend.
     shadow {
         on
         softness 20
@@ -112,15 +125,15 @@ layout {
     // einzelne Spalte wird immer zentriert.
     always-center-single-column
 
-    // sway-Standard: neues Fenster bekommt die halbe Bildschirmbreite.
+    // Neues Fenster bekommt die halbe Bildschirmbreite.
     default-column-width { proportion 0.5; }
 }
 
 // ------------------------------------------------------------
-//  Blur  (SwayFX: blur enable / blur_passes 3 / blur_noise 0.05)
+//  Blur
 // ------------------------------------------------------------
-//  niri-Defaults (passes 3, offset 3.0), nur noise und saturation
-//  sind an sway angepasst.
+//  niri-Defaults (passes 3, offset 3.0); nur noise und saturation
+//  sind angepasst.
 
 blur {
     noise 0.05
@@ -131,9 +144,8 @@ blur {
 //  Window Rules
 // ------------------------------------------------------------
 
-// sway: corner_radius 12 + smart_corner_radius enable
-// niri kennt den CSD-Eckenradius automatisch; clip-to-geometry
-// erzwingt die runden Ecken für alle Fenster.
+// 12px Eckenradius für alle Fenster; clip-to-geometry erzwingt die
+// runden Ecken auch bei Fenstern ohne Server-Side-Decorations.
 window-rule {
     geometry-corner-radius 12
     clip-to-geometry true
@@ -150,28 +162,27 @@ window-rule {
     draw-border-with-background false
 }
 
-// sway: blur enable (global)
-// Wird nur bei halbtransparenten Fenstern sichtbar - wie in swayfx.
+// Blur global aktivieren - sichtbar bei halbtransparenten Fenstern.
 window-rule {
     background-effect {
         blur true
     }
 }
 
-// sway: default_dim_inactive 0.05 hat in niri kein Pendant.
-// Der Ersatz per opacity (0.95) ließ den hellen Wallpaper durch die
-// inaktiven Fenster scheinen, dadurch sahen sie farblich anders aus
-// als das aktive Fenster. Deshalb weggelassen.
+// Inaktive Fenster werden nicht abgedunkelt: der Ersatz per
+// opacity (0.95) ließ den hellen Wallpaper durchscheinen, dadurch
+// sahen sie farblich anders aus als das aktive Fenster. Deshalb
+// weggelassen.
 
 // ------------------------------------------------------------
 //  Layer Rules
 // ------------------------------------------------------------
 
-// sway: layer_effects "waybar" { blur enable; blur_xray enable;
+// Waybar: Blur (xray) + Schatten.
+// Bleibt vorerst stehen, falls wir auf Waybar zurückwechseln.
 layer-rule {
     match namespace="^waybar$"
 
-    match namespace="^rofi$"
     background-effect {
         blur true
         xray true
@@ -185,6 +196,45 @@ layer-rule {
         offset x=0 y=3
         color "#00000066"
     }
+}
+
+// Ashell-Leiste: gleicher Look wie Waybar (Blur, 12px Radius, Schatten).
+layer-rule {
+    match namespace="^ashell-main-layer$"
+
+    background-effect {
+        blur true
+        xray true
+    }
+
+    geometry-corner-radius 12
+    shadow {
+        on
+        softness 20
+        spread 5
+        offset x=0 y=3
+        color "#00000066"
+    }
+}
+
+// Ashell-Menüs/OSD: den Inhalt dahinter blurren (kein xray), aber keine
+// Compositor-Rundung/Schatten - die zeichnet Ashell selbst.
+layer-rule {
+    match namespace="^ashell-(menu|toast|osd)-layer$"
+
+    background-effect {
+        blur true
+    }
+}
+
+// Rofi: bewusst KEIN background-effect. Rofi legt eine bildschirm-
+// fuellende Overlay-Flaeche an; niri kennt deren sichtbare Geometrie
+// nicht und wuerde den ganzen Screen blurren. Mit xray=true sampelt
+// der Blur ausserdem nur das Wallpaper und ignoriert alle Fenster
+// darunter -> der Desktop verschwindet. Shadow/Corner-Radius sind auf
+// einer fullscreen-Flaeche ebenfalls wirkungslos.
+layer-rule {
+    match namespace="^rofi$"
 }
 
 
@@ -219,17 +269,20 @@ workspace "1" {
 //  Start
 // ------------------------------------------------------------
 
-// sway: exec swayidle ... (300s -> Lock, dann Displays aus)
+// Idle: 300s -> Lock, 360s -> Displays aus.
 // niri implementiert ext-idle-notifier, swayidle funktioniert also.
 spawn-sh-at-startup "swayidle -w timeout 300 '$HOME/.config/niri/scripts/lock.sh' timeout 360 'niri msg action power-off-monitors' resume 'niri msg action power-on-monitors' before-sleep '$HOME/.config/niri/scripts/lock.sh' lock '$HOME/.config/niri/scripts/lock.sh' unlock 'pkill -xu \"$USER\" -SIGUSR1 swaylock'"
 
-// sway: output * bg $wallpaper fill
-// swaybg meldet den Namespace "wallpaper" (nicht "swaybg").
+// Wallpaper-Daemon. Er meldet den Namespace "wallpaper" (nicht
+// seinen Programmnamen).
 // Wichtig: KEIN "place-within-backdrop" per Layer-Rule - dann wird
 // die Fläche im normalen Desktop gar nicht mehr gezeichnet.
 spawn-sh-at-startup "swaybg -i $HOME/Bilder/Wallpapers/kristian-seedorff-BvUicqkaZZ0.jpg -m fill"
 
-spawn-at-startup "waybar"
+// Waybar vorerst deaktiviert (Stufe 1: Ashell testen).
+// Zum Zurückwechseln einfach die kommentierte Zeile wieder aktivieren.
+// spawn-at-startup "waybar"
+spawn-at-startup "ashell"
 
 // gnome-keyring wird über gnome-keyring-pam (Login) und D-Bus-Aktivierung
 // (org.freedesktop.secrets) gestartet - kein spawn-at-startup nötig.
@@ -242,8 +295,8 @@ spawn-at-startup "/usr/libexec/lxqt-policykit-agent"
 // ------------------------------------------------------------
 
 // Das "Important Hotkeys"-Fenster von niri: kein Popup beim Start
-// (sway hatte keins) und nur Aktionen zeigen, die auch wirklich
-// an eine Taste gebunden sind.
+// und nur Aktionen zeigen, die auch wirklich an eine Taste
+// gebunden sind.
 hotkey-overlay {
     skip-at-startup
     hide-not-bound
@@ -270,7 +323,6 @@ binds {
     Mod+Ctrl+P hotkey-overlay-title="Power-Menü" { spawn-sh "~/.config/waybar/scripts/powermenu.sh"; }
 
     // ---------- Fokus bewegen ----------
-    // sway: focus left/down/up/right
     Mod+Left  hotkey-overlay-title="Fokus: Spalte links" { focus-column-left; }
     Mod+Down  { focus-window-down; }
     Mod+Up    { focus-window-up; }
@@ -282,7 +334,6 @@ binds {
     Mod+K     hotkey-overlay-title="Workspace: zurück" { focus-workspace-up; }
 
     // ---------- Fokussiertes Fenster bewegen ----------
-    // sway: move left/down/up/right
     Mod+Shift+Left  hotkey-overlay-title="Spalte nach links verschieben" { move-column-left; }
     Mod+Shift+Down  { move-window-down; }
     Mod+Shift+Up    { move-window-up; }
@@ -290,30 +341,36 @@ binds {
     Mod+Shift+H     { move-column-left; }
     Mod+Shift+L     { move-column-right; }
     // J/K sind Workspaces -> mit Shift wandert das FENSTER in den
-    // nächsten/vorherigen Workspace (i3/sway: "move container to
-    // workspace down/up")
+    // nächsten/vorherigen Workspace.
     Mod+Shift+J     hotkey-overlay-title="Fenster: in den nächsten Workspace" { move-column-to-workspace-down; }
     Mod+Shift+K     hotkey-overlay-title="Fenster: in den vorherigen Workspace" { move-column-to-workspace-up; }
     // ...und mit Mod+Ctrl+Shift wird der ganze Workspace in der
-    // Liste verschoben (niri-Aktion, in sway nicht vorhanden)
+    // Liste verschoben (niri-spezifisch).
     Mod+Ctrl+Shift+J hotkey-overlay-title="Workspace: nach unten schieben" { move-workspace-down; }
     Mod+Ctrl+Shift+K hotkey-overlay-title="Workspace: nach oben schieben" { move-workspace-up; }
 
     // ---------- Monitor-Fokus / Fenster auf Monitor ----------
-    // In sway gibt es dafür keine Tasten (der Fokus wandert mit den
-    // Pfeilen zum Monitorrand), deshalb eigene Bindings.
-    Mod+Alt+Left  { focus-monitor-left; }
-    Mod+Alt+Down  { focus-monitor-down; }
-    Mod+Alt+Up    { focus-monitor-up; }
-    Mod+Alt+Right { focus-monitor-right; }
+    // Fokus bzw. Fenster gezielt auf den Nachbar-Monitor.
+    // Der TV (HDMI-A-1) steht links von DP-2 -> "links" = TV.
+    Mod+Alt+Left  hotkey-overlay-title="Fokus: Monitor links (TV)" { focus-monitor-left; }
+    Mod+Alt+Down  hotkey-overlay-title="Fokus: Monitor unten" { focus-monitor-down; }
+    Mod+Alt+Up    hotkey-overlay-title="Fokus: Monitor oben" { focus-monitor-up; }
+    Mod+Alt+Right hotkey-overlay-title="Fokus: Monitor rechts (Haupt)" { focus-monitor-right; }
 
-    Mod+Alt+Shift+Left  { move-column-to-monitor-left; }
-    Mod+Alt+Shift+Down  { move-column-to-monitor-down; }
-    Mod+Alt+Shift+Up    { move-column-to-monitor-up; }
-    Mod+Alt+Shift+Right { move-column-to-monitor-right; }
+    Mod+Alt+Shift+Left  hotkey-overlay-title="Fenster: auf Monitor links (TV)" { move-column-to-monitor-left; }
+    Mod+Alt+Shift+Down  hotkey-overlay-title="Fenster: auf Monitor unten" { move-column-to-monitor-down; }
+    Mod+Alt+Shift+Up    hotkey-overlay-title="Fenster: auf Monitor oben" { move-column-to-monitor-up; }
+    Mod+Alt+Shift+Right hotkey-overlay-title="Fenster: auf Monitor rechts (Haupt)" { move-column-to-monitor-right; }
+
+    // Kurzform: Fokus direkt auf den TV bzw. Hauptmonitor.
+    Mod+Alt+H hotkey-overlay-title="Fokus auf TV" { focus-monitor "HDMI-A-1"; }
+    Mod+Alt+L hotkey-overlay-title="Fokus auf Hauptmonitor" { focus-monitor "DP-2"; }
+
+    // Fenster direkt auf den TV bzw. zurueck.
+    Mod+Alt+Shift+H hotkey-overlay-title="Fenster auf TV" { move-window-to-monitor "HDMI-A-1"; }
+    Mod+Alt+Shift+L hotkey-overlay-title="Fenster auf Hauptmonitor" { move-window-to-monitor "DP-2"; }
 
     // ---------- Workspace wechseln ----------
-    // sway: workspace number 1..10
     Mod+1 { focus-workspace 1; }
     Mod+2 { focus-workspace 2; }
     Mod+3 { focus-workspace 3; }
@@ -326,7 +383,6 @@ binds {
     Mod+0 { focus-workspace 10; }
 
     // ---------- Fenster zu Workspace verschieben ----------
-    // sway: move container to workspace number 1..10
     Mod+Shift+1 { move-column-to-workspace 1; }
     Mod+Shift+2 { move-column-to-workspace 2; }
     Mod+Shift+3 { move-column-to-workspace 3; }
@@ -339,56 +395,42 @@ binds {
     Mod+Shift+0 { move-column-to-workspace 10; }
 
     // ---------- Layout ----------
-    // sway: splith -> Spalte rechts erzeugen / konsumieren
+    // Spalte rechts erzeugen / konsumieren.
     Mod+B hotkey-overlay-title="Neue Spalte rechts" { consume-or-expel-window-right; }
-    // sway: splitv -> Fenster in die Spalte stapeln
+    // Fenster in die Spalte stapeln.
     Mod+V hotkey-overlay-title="Fenster in Spalte stapeln" { consume-window-into-column; }
-    // sway: Mod+W = layout tabbed. Mod+S (layout stacking) gibt es
-    // in niri nicht, die Spalte wird zur Tab-Leiste.
+    // Die Spalte wird zur Tab-Leiste.
     Mod+W hotkey-overlay-title="Spalte: Tab-Leiste" { toggle-column-tabbed-display; }
-    // sway: fullscreen
     Mod+F hotkey-overlay-title="Fenster: Vollbild" { fullscreen-window; }
-    // sway: Mod+Shift+space = floating toggle
     Mod+Shift+space hotkey-overlay-title="Fenster: floating/tiling" { toggle-window-floating; }
-    // sway: focus mode_toggle
     Mod+space hotkey-overlay-title="Fokus: floating/tiling" { switch-focus-between-floating-and-tiling; }
-    // sway: focus parent -> niri hat keinen Baum; die Spalte ist
-    // das nächste Analogon.
+    // niri hat keinen Baum; die Spalte ist das nächste Analogon.
     Mod+A hotkey-overlay-title="Fokus: erstes Fenster der Spalte" { focus-window-in-column 1; }
 
     // ---------- Größe ändern ----------
-    // sway hatte dafür einen resize-Modus (Mod+R, dann hjkl).
-    // Niri kennt keine Modi - dafür ist es hier ein reines
-    // Halten-von-Mod+Ctrl plus Richtung, ohne Zwischenmodus.
-    // Pfeil: links/rechts = Breite, hoch/runter = Höhe.
-    Mod+Ctrl+Left  hotkey-overlay-title="Breite verkleinern" { set-column-width "-5%"; }
-    Mod+Ctrl+Right hotkey-overlay-title="Breite vergrößern" { set-column-width "+5%"; }
-    Mod+Ctrl+Up    hotkey-overlay-title="Höhe verkleinern" { set-window-height "-5%"; }
-    Mod+Ctrl+Down  hotkey-overlay-title="Höhe vergrößern" { set-window-height "+5%"; }
-    // Gleiches mit hjkl, wie im sway-resize-Modus.
+    // Niri kennt keinen Resize-Modus - stattdessen Mod+Ctrl plus
+    // Richtung, ohne Zwischenmodus.
+    // Gleiches mit hjkl.
     Mod+Ctrl+H     { set-column-width "-5%"; }
     Mod+Ctrl+L     { set-column-width "+5%"; }
     Mod+Ctrl+J     { set-window-height "+5%"; }
     Mod+Ctrl+K     { set-window-height "-5%"; }
 
     // ---------- Fenster auf den ganzen Bildschirm ----------
-    // sway: keine Entsprechung (dort nur "fullscreen").
     // maximize-window-to-edges: Fenster füllt die verfügbare
     // Fläche (ohne Rand/Gaps), Waybar bleibt sichtbar, das Fenster
     // bleibt im Tiling - anders als fullscreen.
     Mod+M     hotkey-overlay-title="Fenster: Bildschirm füllen" { maximize-window-to-edges; }
     // Volle Spaltenbreite (die ganze Breite, mehrere Fenster
-    // übereinander möglich) - entspricht sway "layout splith".
+    // übereinander möglich).
     Mod+Shift+M hotkey-overlay-title="Spalte maximieren" { maximize-column; }
 
-    
     // ---------- Übersicht / Overlay ----------
     Mod+O repeat=false hotkey-overlay-title="Übersicht öffnen" { toggle-overview; }
     Mod+Shift+Slash hotkey-overlay-title="Hilfe: alle Tastenkürzel" { show-hotkey-overlay; }
     Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
 
     // ---------- Screenshots ----------
-    // sway: grimshot copy area / copy screen / save area / save screen
     // Print/Shift+Print: grim + slurp (sofort, Auswahl per Maus).
     // Mod+Print/Mod+Shift+Print: niri's interaktiver Screenshot.
     Print hotkey-overlay-title="Screenshot: Auswahl kopieren" { spawn-sh "grim -g \"$(slurp)\" - | wl-copy"; }
@@ -398,6 +440,15 @@ binds {
 
     // ---------- Monitor an/aus ----------
     Mod+Shift+P hotkey-overlay-title="Monitore aus" { power-off-monitors; }
+
+    // ---------- TV ----------
+    // Standardmäßig aus (siehe output "HDMI-A-1"); erst hier einschalten.
+    Mod+Ctrl+T hotkey-overlay-title="TV: ein/aus" { spawn-sh "$HOME/.config/niri/scripts/tv-toggle.sh"; }
+
+    // ---------- TV: Gaming-Modus ----------
+    // 4K@60/scale 2 <-> 1920x1080@120 (siehe scripts/tv-mode.sh)
+    // Schaltet den TV bei Bedarf vorher ein.
+    Mod+Shift+G hotkey-overlay-title="TV: Gaming-Modus umschalten (1080p@120)" { spawn-sh "$HOME/.config/niri/scripts/tv-mode.sh"; }
 
     // ---------- Multimedia ----------
     XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"; }

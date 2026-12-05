@@ -47,10 +47,12 @@ dev_packages:
 copr_repositories:
   - atim/lazygit
   - atim/starship
+  - killcrb/ashell
   - lihaohong/yazi
   - scottames/ghostty
 
 copr_packages:
+  - ashell
   - lazygit
   - starship
   - yazi

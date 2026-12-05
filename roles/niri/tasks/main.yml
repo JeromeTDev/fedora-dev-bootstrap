@@ -8,6 +8,8 @@
       - xwayland-satellite
 
       # Desktop-Oberfläche
+      # Ashell ist die Standard-Leiste und kommt aus COPR (killcrb/ashell,
+      # siehe group_vars). Waybar bleibt als Fallback installiert.
       - waybar
       - rofi
       - mako

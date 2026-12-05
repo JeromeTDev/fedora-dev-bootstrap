@@ -45,7 +45,9 @@ window#waybar {
 }
 
 #workspaces button {
-  padding: 0 8px;
+  /* GTK-Theme setzt sonst min-width (16px) -> Buttons werden unnötig breit */
+  min-width: 0;
+  padding: 0 6px;
   margin: 1px 2px;
 
   color: @gray;

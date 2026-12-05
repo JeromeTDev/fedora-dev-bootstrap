@@ -6,9 +6,9 @@
 
 **English** · [Deutsch](#deutsch)
 
-One-shot Fedora 44 developer workstation bootstrap with Ansible: **niri**,
-greetd/tuigreet, fish, Neovim, tmux, Ghostty, Flatpak apps, Nerd Font and
-GNU Stow managed dotfiles.
+One-shot Fedora 44 developer workstation bootstrap with Ansible: **niri** with
+the Ashell bar, greetd/tuigreet, fish, Neovim, tmux, Ghostty, Flatpak apps,
+Nerd Font and GNU Stow managed dotfiles.
 
 ![niri](screenshots/screenshot1.webp)
 ![niri](screenshots/screenshot2.webp)
@@ -56,9 +56,9 @@ The change takes effect after a reboot. Running sessions are not terminated.
 | Shell & editor | `fish` (default shell), `neovim` (LazyVim), `tmux`                                                                                                                                                                                            |
 | CLI            | `fzf`, `zoxide`, `btop`, `tree`, `ripgrep`, `fd-find`, `jq`, `ncdu`, `stow`, `fastfetch`                                                                                                                                                      |
 | Media & PDF    | `ImageMagick`, `mediainfo`, `perl-Image-ExifTool`, `poppler-utils`, `zathura`, `zathura-pdf-mupdf`                                                                                                                                            |
-| Desktop        | `niri`, `xwayland-satellite`, Waybar, rofi, mako, swaybg, swayidle, swaylock, `lxqt-policykit`, `gnome-keyring`, XDG portals, `grim`, `slurp`, `wl-clipboard`, `playerctl`, `brightnessctl`, `dolphin`, `gammastep`, `xournalpp`, `keepassxc` |
+| Desktop        | `niri`, `xwayland-satellite`, Ashell (COPR), Waybar (Fallback), rofi, mako, swaybg, swayidle, swaylock, `lxqt-policykit`, `gnome-keyring`, XDG portals, `grim`, `slurp`, `wl-clipboard`, `playerctl`, `brightnessctl`, `dolphin`, `gammastep`, `xournalpp`, `keepassxc` |
 | Login          | `greetd` + `tuigreet` on TTY1 (or `none` to keep an existing greeter)                                                                                                                                                                         |
-| COPR           | `starship`, `lazygit`, `yazi`, `ghostty`                                                                                                                                                                                                      |
+| COPR           | `ashell`, `starship`, `lazygit`, `yazi`, `ghostty`                                                                                                                                                                                            |
 | Flatpak        | Discord, Obsidian, Cryptomator, TeamSpeak, ONLYOFFICE, Telegram, Signal                                                                                                                                                                       |
 | Fonts          | JetBrainsMono Nerd Font → `~/.local/share/fonts`                                                                                                                                                                                              |
 | Runtimes       | `python`, `rust`, `node`, `uv`, `opencode` (mise)                                                                                                                                                                                             |
@@ -68,7 +68,9 @@ The change takes effect after a reboot. Running sessions are not terminated.
 
 Packages, Flatpak apps, fonts, mise tools and the display manager live in
 [`group_vars/fedora.yml`](group_vars/fedora.yml). The niri config is
-[`dotfiles/.config/niri/config.kdl`](dotfiles/.config/niri/config.kdl).
+[`dotfiles/.config/niri/config.kdl`](dotfiles/.config/niri/config.kdl) and the
+Ashell bar is configured in
+[`dotfiles/.config/ashell/config.toml`](dotfiles/.config/ashell/config.toml).
 
 ## Dotfiles
 
@@ -95,9 +97,9 @@ MIT License – (c) JeromeTDev
 
 # Deutsch
 
-Einmaliger Fedora-44-Developer-Bootstrap mit Ansible: **niri**,
-greetd/tuigreet, fish, Neovim, tmux, Ghostty, Flatpak-Apps, Nerd Font und per
-GNU Stow verwaltete Dotfiles.
+Einmaliger Fedora-44-Developer-Bootstrap mit Ansible: **niri** mit
+Ashell-Leiste, greetd/tuigreet, fish, Neovim, tmux, Ghostty, Flatpak-Apps,
+Nerd Font und per GNU Stow verwaltete Dotfiles.
 
 ## Installation
 
@@ -145,7 +147,9 @@ Die Tool-Übersicht steht oben unter [Tools](#tools).
 
 Pakete, Flatpak-Apps, Schriften, mise-Tools und der Display-Manager stehen in
 [`group_vars/fedora.yml`](group_vars/fedora.yml). Die niri-Config liegt in
-[`dotfiles/.config/niri/config.kdl`](dotfiles/.config/niri/config.kdl).
+[`dotfiles/.config/niri/config.kdl`](dotfiles/.config/niri/config.kdl), die
+Ashell-Leiste in
+[`dotfiles/.config/ashell/config.toml`](dotfiles/.config/ashell/config.toml).
 
 ## Dotfiles
 

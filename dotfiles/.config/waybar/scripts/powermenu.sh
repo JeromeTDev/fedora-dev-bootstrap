@@ -33,16 +33,20 @@ confirm() {
   [[ "$ans" == "Ja" ]]
 }
 
-# Brave sauber beenden. Ohne das stirbt der Browser beim Reboot per SIGKILL
-# (logind KillUserProcesses=no) und schreibt seine Session-Cookies nie auf Platte.
-quit_brave() {
-  pgrep -x brave >/dev/null || return 0
-  pkill -TERM -x brave
+# Browser sauber beenden. Ohne das sterben sie beim Reboot per SIGKILL
+# (logind KillUserProcesses=no) und schreiben ihren Session-Zustand nicht mehr.
+quit_browsers() {
+  local pattern='^(brave|helium|chrome|chromium|firefox|firefox-bin)$'
+
+  pgrep -x "$pattern" >/dev/null 2>&1 || return 0
+  pkill -TERM -x "$pattern" 2>/dev/null || true
+
   for _ in $(seq 100); do
-    pgrep -x brave >/dev/null || return 0
+    pgrep -x "$pattern" >/dev/null 2>&1 || return 0
     sleep 0.1
   done
-  pkill -KILL -x brave 2>/dev/null || true
+
+  pkill -KILL -x "$pattern" 2>/dev/null || true
 }
 
 case "$choice" in
@@ -53,25 +57,19 @@ Suspend)
   systemctl suspend
   ;;
 Logout)
-  if confirm "Abmelden?"; then
-    quit_brave
-    if [[ -n "${NIRI_SOCKET:-}" ]]; then
-      niri msg action quit --skip-confirmation
-    else
-      swaymsg exit
-    fi
+  quit_browsers
+  if [[ -n "${NIRI_SOCKET:-}" ]]; then
+    niri msg action quit --skip-confirmation
+  else
+    swaymsg exit
   fi
   ;;
 Reboot)
-  if confirm "Neustarten?"; then
-    quit_brave
-    systemctl reboot
-  fi
+  quit_browsers
+  systemctl reboot
   ;;
 Shutdown)
-  if confirm "Ausschalten?"; then
-    quit_brave
-    systemctl poweroff
-  fi
+  quit_browsers
+  systemctl poweroff
   ;;
 esac
