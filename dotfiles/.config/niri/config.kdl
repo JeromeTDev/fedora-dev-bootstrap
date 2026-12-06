@@ -269,9 +269,9 @@ workspace "1" {
 //  Start
 // ------------------------------------------------------------
 
-// Idle: 300s -> Lock, 360s -> Displays aus.
+// Idle: 300s -> Lock, 360s -> Displays aus, 900s -> Suspend.
 // niri implementiert ext-idle-notifier, swayidle funktioniert also.
-spawn-sh-at-startup "swayidle -w timeout 300 '$HOME/.config/niri/scripts/lock.sh' timeout 360 'niri msg action power-off-monitors' resume 'niri msg action power-on-monitors' before-sleep '$HOME/.config/niri/scripts/lock.sh' lock '$HOME/.config/niri/scripts/lock.sh' unlock 'pkill -xu \"$USER\" -SIGUSR1 swaylock'"
+spawn-sh-at-startup "swayidle -w timeout 300 '$HOME/.config/niri/scripts/lock.sh' timeout 360 'niri msg action power-off-monitors' timeout 900 'systemctl suspend' resume 'niri msg action power-on-monitors' before-sleep '$HOME/.config/niri/scripts/lock.sh' lock '$HOME/.config/niri/scripts/lock.sh' unlock 'pkill -xu \"$USER\" -SIGUSR1 swaylock'"
 
 // Wallpaper-Daemon. Er meldet den Namespace "wallpaper" (nicht
 // seinen Programmnamen).
